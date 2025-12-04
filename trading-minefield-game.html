@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Mayın Tarlası - 3 Timeframe Analizi</title>
+    <meta name="description" content="3 zaman dilimi analizini öğreten interaktif trading oyunu">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .intro-text {
+            text-align: center;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #b8b8d1;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        .legend-line {
+            width: 40px;
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px 30px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 150px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #b8b8d1;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .stat-value.positive {
+            color: #4ade80;
+        }
+
+        .stat-value.negative {
+            color: #f87171;
+        }
+
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .question {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.15);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #667eea;
+        }
+
+        .answer-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .btn-answer {
+            padding: 20px 50px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            min-width: 150px;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+        }
+
+        .btn-yes:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 25px rgba(74, 222, 128, 0.5);
+        }
+
+        .btn-no {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+        }
+
+        .btn-no:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 25px rgba(248, 113, 113, 0.5);
+        }
+
+        .feedback {
+            text-align: center;
+            min-height: 80px;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .feedback.success {
+            background: rgba(74, 222, 128, 0.15);
+            border: 2px solid #4ade80;
+            color: #4ade80;
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback.error {
+            background: rgba(248, 113, 113, 0.15);
+            border: 2px solid #f87171;
+            color: #f87171;
+            animation: shake 0.5s ease;
+        }
+
+        .feedback.neutral {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: #b8b8d1;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-reset:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        }
+
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(251, 191, 36, 0.4);
+        }
+
+        .tips {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid #fbbf24;
+        }
+
+        .tips h3 {
+            color: #fbbf24;
+            margin-bottom: 10px;
+        }
+
+        .tips ul {
+            list-style-position: inside;
+            color: #b8b8d1;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .intro-text {
+                font-size: 1em;
+                padding: 15px;
+            }
+
+            .game-area {
+                height: 300px;
+            }
+
+            .question {
+                font-size: 1.2em;
+            }
+
+            .btn-answer {
+                padding: 15px 35px;
+                font-size: 1.1em;
+                min-width: 120px;
+            }
+
+            .stat-card {
+                min-width: 120px;
+                padding: 15px 20px;
+            }
+
+            button {
+                padding: 12px 24px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!--
+    TRADING MAYIN TARLASI - 3 TIMEFRAME ANALİZİ
+    
+    Bu oyun, 3 zaman dilimi analizinin önemini öğretir.
+    Kullanıcı grafiği analiz eder ve karar verir.
+    
+    Kural: 3 zaman dilimi de (HTF, MTF, Entry) aynı yönde olmalı!
+    1 tanesi bile eksikse trade açılmaz!
+    -->
+
+    <div class="container">
+        <h1>⚡ Trading Mayın Tarlası</h1>
+
+        <div class="intro-text">
+            <strong>3 Zaman Dilimi Analizi</strong><br>
+            HTF, MTF ve Entry timeframe'in 3'ü de aynı yönde olmalı! Tek eksik bile trade'i bozar.
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-line" style="background: #ef4444;"></div>
+                <span>🔴 HTF (Higher Timeframe)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-line" style="background: #f97316;"></div>
+                <span>🟠 MTF (Mid Timeframe)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-line" style="background: #3b82f6;"></div>
+                <span>🔵 Entry Timeframe</span>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Skor</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Doğru Analiz</div>
+                <div class="stat-value positive" id="correct">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Yanlış Analiz</div>
+                <div class="stat-value negative" id="wrong">0</div>
+            </div>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <canvas id="chartCanvas"></canvas>
+        </div>
+
+        <div class="question" id="question">
+            Oyunu başlatmak için "Başla" butonuna tıklayın
+        </div>
+
+        <div class="answer-buttons" id="answerButtons" style="display: none;">
+            <button class="btn-answer btn-yes" onclick="checkAnswer(true)">✅ EVET - 3'Ü DE AYNI YÖNDE</button>
+            <button class="btn-answer btn-no" onclick="checkAnswer(false)">❌ HAYIR - EN AZ 1'İ FARKLI</button>
+        </div>
+
+        <div class="feedback neutral" id="feedback">
+            Grafiği analiz et ve karar ver: 3 zaman dilimi de aynı yönde mi?
+        </div>
+
+        <div class="controls">
+            <button class="btn-start" id="startBtn" onclick="startGame()">🎮 Başla</button>
+            <button class="btn-next" id="nextBtn" onclick="nextQuestion()" style="display: none;">➡️ Sonraki
+                Soru</button>
+            <button class="btn-reset" id="resetBtn" onclick="resetGame()">🔄 Sıfırla</button>
+        </div>
+
+        <div class="tips">
+            <h3>💡 3 Timeframe Kuralları</h3>
+            <ul>
+                <li>🔴 HTF (Kırmızı): Ana trend yönü - En önemli!</li>
+                <li>🟠 MTF (Turuncu): Orta vadeli hareket - HTF ile uyumlu olmalı</li>
+                <li>🔵 Entry (Mavi): Giriş zamanlaması - 3'ü de aynı yönde!</li>
+                <li>✅ 3'ü de yukarı = LONG trade aç</li>
+                <li>❌ 1 tanesi bile ters = BEKLE!</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameActive = false;
+        let score = 0;
+        let correctClicks = 0;
+        let wrongClicks = 0;
+        let currentAnswer = false; // Is current chart aligned?
+        let questionAnswered = false;
+
+        // Canvas Setup
+        const canvas = document.getElementById('chartCanvas');
+        const ctx = canvas.getContext('2d');
+        const gameArea = document.getElementById('gameArea');
+
+        // Resize canvas to match container
+        function resizeCanvas() {
+            canvas.width = gameArea.clientWidth;
+            canvas.height = gameArea.clientHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Chart Data - 3 Timeframes
+        let htfPoints = [];  // Red - Higher Timeframe
+        let mtfPoints = [];  // Black - Mid Timeframe
+        let entryPoints = []; // Blue - Entry Timeframe
+
+        let htfDirection = 1;    // 1 = up, -1 = down
+        let mtfDirection = 1;
+        let entryDirection = 1;
+
+        // Generate random chart scenario
+        function generateScenario() {
+            // 50% chance all aligned, 50% chance at least one different
+            const allAligned = Math.random() > 0.5;
+
+            if (allAligned) {
+                // All same direction
+                const direction = Math.random() > 0.5 ? 1 : -1;
+                htfDirection = direction;
+                mtfDirection = direction;
+                entryDirection = direction;
+                currentAnswer = true;
+            } else {
+                // At least one different
+                htfDirection = Math.random() > 0.5 ? 1 : -1;
+                mtfDirection = Math.random() > 0.5 ? 1 : -1;
+                entryDirection = Math.random() > 0.5 ? 1 : -1;
+
+                // Make sure at least one is different
+                if (htfDirection === mtfDirection && mtfDirection === entryDirection) {
+                    // Flip one randomly
+                    const flip = Math.floor(Math.random() * 3);
+                    if (flip === 0) htfDirection *= -1;
+                    else if (flip === 1) mtfDirection *= -1;
+                    else entryDirection *= -1;
+                }
+                currentAnswer = false;
+            }
+
+            initializeData();
+        }
+
+        // Initialize chart data
+        function initializeData() {
+            htfPoints = [];
+            mtfPoints = [];
+            entryPoints = [];
+
+            const height = canvas.height;
+
+            // HTF - Smooth trend
+            for (let i = 0; i < 100; i++) {
+                const baseY = height * 0.5 - (i / 100) * height * 0.3 * htfDirection;
+                const noise = (Math.random() - 0.5) * 15;
+                htfPoints.push({
+                    x: i,
+                    y: baseY + noise
+                });
+            }
+
+            // MTF - Medium volatility
+            for (let i = 0; i < 100; i++) {
+                const baseY = height * 0.5 - (i / 100) * height * 0.35 * mtfDirection;
+                const noise = (Math.random() - 0.5) * 40;
+                mtfPoints.push({
+                    x: i,
+                    y: baseY + noise
+                });
+            }
+
+            // Entry - High volatility
+            for (let i = 0; i < 100; i++) {
+                const baseY = height * 0.5 - (i / 100) * height * 0.4 * entryDirection;
+                const noise = (Math.random() - 0.5) * 60;
+                entryPoints.push({
+                    x: i,
+                    y: baseY + noise
+                });
+            }
+
+            // Keep in bounds
+            htfPoints = htfPoints.map((p, i) => ({
+                x: i,
+                y: Math.max(50, Math.min(height - 50, p.y))
+            }));
+
+            mtfPoints = mtfPoints.map((p, i) => ({
+                x: i,
+                y: Math.max(50, Math.min(height - 50, p.y))
+            }));
+
+            entryPoints = entryPoints.map((p, i) => ({
+                x: i,
+                y: Math.max(50, Math.min(height - 50, p.y))
+            }));
+        }
+
+        // Draw static chart
+        function drawChart() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Grid lines
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 5; i++) {
+                const y = (canvas.height / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            // Draw HTF (Red)
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            htfPoints.forEach((point, index) => {
+                const x = (point.x / 100) * canvas.width;
+                if (index === 0) {
+                    ctx.moveTo(x, point.y);
+                } else {
+                    ctx.lineTo(x, point.y);
+                }
+            });
+            ctx.stroke();
+
+            // Draw MTF (Orange)
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            mtfPoints.forEach((point, index) => {
+                const x = (point.x / 100) * canvas.width;
+                if (index === 0) {
+                    ctx.moveTo(x, point.y);
+                } else {
+                    ctx.lineTo(x, point.y);
+                }
+            });
+            ctx.stroke();
+
+            // Draw Entry (Blue)
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            entryPoints.forEach((point, index) => {
+                const x = (point.x / 100) * canvas.width;
+                if (index === 0) {
+                    ctx.moveTo(x, point.y);
+                } else {
+                    ctx.lineTo(x, point.y);
+                }
+            });
+            ctx.stroke();
+
+            // Add labels
+            ctx.font = 'bold 16px Arial';
+
+            ctx.fillStyle = '#ef4444';
+            ctx.fillText('🔴 HTF ' + (htfDirection > 0 ? '↑' : '↓'), 10, 30);
+
+            ctx.fillStyle = '#f97316';
+            ctx.fillText('🟠 MTF ' + (mtfDirection > 0 ? '↑' : '↓'), 10, 55);
+
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillText('🔵 Entry ' + (entryDirection > 0 ? '↑' : '↓'), 10, 80);
+        }
+
+        // Check user's answer
+        function checkAnswer(userAnswer) {
+            if (!gameActive || questionAnswered) return;
+
+            questionAnswered = true;
+            const feedback = document.getElementById('feedback');
+            const answerButtons = document.getElementById('answerButtons');
+            const nextBtn = document.getElementById('nextBtn');
+
+            // Disable answer buttons
+            answerButtons.style.display = 'none';
+            nextBtn.style.display = 'inline-block';
+
+            if (userAnswer === currentAnswer) {
+                // Correct answer
+                score++;
+                correctClicks++;
+                feedback.className = 'feedback success';
+
+                if (currentAnswer) {
+                    feedback.textContent = '✅ Doğru! 3 zaman dilimi de aynı yönde - Trade açılabilir!';
+                } else {
+                    feedback.textContent = '✅ Doğru! En az 1 timeframe farklı - Bekle ve sabırlı ol!';
+                }
+            } else {
+                // Wrong answer
+                score--;
+                wrongClicks++;
+                feedback.className = 'feedback error';
+
+                if (currentAnswer) {
+                    feedback.textContent = '❌ Yanlış! 3 timeframe de aynı yöndeydi - Fırsatı kaçırdın!';
+                } else {
+                    feedback.textContent = '❌ Yanlış! En az 1 timeframe farklıydı - Mayına bastın!';
+                }
+            }
+
+            updateStats();
+        }
+
+        // Next question
+        function nextQuestion() {
+            if (!gameActive) return;
+
+            questionAnswered = false;
+            document.getElementById('answerButtons').style.display = 'flex';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('feedback').className = 'feedback neutral';
+            document.getElementById('feedback').textContent = 'Yeni grafik yüklendi. Analiz et ve karar ver!';
+
+            generateScenario();
+            drawChart();
+        }
+
+        // Update stats display
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct').textContent = correctClicks;
+            document.getElementById('wrong').textContent = wrongClicks;
+        }
+
+        // Start game
+        function startGame() {
+            gameActive = true;
+            questionAnswered = false;
+
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('question').textContent = '❓ 3 Zaman Dilimi de Aynı Yönde Mi?';
+            document.getElementById('answerButtons').style.display = 'flex';
+            document.getElementById('feedback').className = 'feedback neutral';
+            document.getElementById('feedback').textContent = 'Grafiği analiz et ve karar ver!';
+
+            generateScenario();
+            drawChart();
+        }
+
+        // Reset game
+        function resetGame() {
+            gameActive = false;
+            score = 0;
+            correctClicks = 0;
+            wrongClicks = 0;
+            questionAnswered = false;
+
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('question').textContent = 'Oyunu başlatmak için "Başla" butonuna tıklayın';
+            document.getElementById('answerButtons').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('feedback').className = 'feedback neutral';
+            document.getElementById('feedback').textContent = 'Grafiği analiz et ve karar ver: 3 zaman dilimi de aynı yönde mi?';
+
+            updateStats();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Initialize
+        resizeCanvas();
+    </script>
+</body>
+
+</html>
